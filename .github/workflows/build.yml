@@ -1,4 +1,4 @@
-name: Validate bHacker Store PWA
+name: Validate bHacker Store KaiOS hosted PWA
 on:
   push:
     branches: [main]
@@ -14,33 +14,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate KaiOS 3 PWA files and game catalog
+      - name: Validate KaiOS hosted PWA and game catalog
         run: |
           test -s kaios3/manifest.webmanifest
+          test -s kaios3/manifest.webapp
           test -s kaios3/index.html
           test -s kaios3/app.js
           test -s kaios3/sw.js
           test -s kaios3/style.css
           test -s kaios3/icon.svg
+          test -s kaios3/icon-56.png
+          test -s kaios3/icon-112.png
           python3 -m json.tool kaios3/manifest.webmanifest >/dev/null
+          python3 -m json.tool kaios3/manifest.webapp >/dev/null
           python3 -m json.tool games/catalog.json >/dev/null
           node --check kaios3/app.js
           node --check kaios3/sw.js
           python3 - <<'PY'
-          import json, pathlib
+          import json, pathlib, struct
           root=pathlib.Path("kaios3")
-          manifest=json.loads((root/"manifest.webmanifest").read_text())
+          pwa=json.loads((root/"manifest.webmanifest").read_text())
           required=["name","description","lang","id","theme_color","background_color","orientation","start_url","icons"]
-          missing=[key for key in required if not manifest.get(key)]
-          assert not missing, f"Missing KaiOS 3 PWA manifest fields: {missing}"
-          assert manifest.get("display") == "standalone", "PWA must launch standalone"
-          assert isinstance(manifest["icons"], list) and manifest["icons"], "PWA icons must be a non-empty array"
-          for icon in manifest["icons"]:
-              assert (root/icon["src"].removeprefix("./")).is_file(), f"Missing PWA icon: {icon['src']}"
-          data=json.loads(pathlib.Path("games/catalog.json").read_text())
-          assert isinstance(data.get("games"), list) and data["games"]
-          for game in data["games"]:
+          missing=[key for key in required if not pwa.get(key)]
+          assert not missing, f"Missing web PWA fields: {missing}"
+          assert pwa.get("display") == "standalone"
+          hosted=json.loads((root/"manifest.webapp").read_text())
+          for key in ["name","version","description","type","launch_path","icons","developer","default_locale"]:
+              assert hosted.get(key), f"Missing KaiOS hosted manifest field: {key}"
+          assert hosted["type"] == "web"
+          assert hosted.get("permissions", {}).get("serviceworker") is not None, "KaiOS serviceworker permission missing"
+          assert hosted.get("cursor") is True, "KaiOS D-pad cursor support missing"
+          for size in ("56","112"):
+              path=root/f"icon-{size}.png"
+              data=path.read_bytes()
+              assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Invalid PNG: {path}"
+              width,height=struct.unpack(">II",data[16:24])
+              assert (width,height)==(int(size),int(size)), f"Wrong icon dimensions: {path}"
+          games=json.loads(pathlib.Path("games/catalog.json").read_text())
+          assert isinstance(games.get("games"), list) and games["games"]
+          for game in games["games"]:
               path=pathlib.Path("games")/game["id"]/"index.html"
               assert path.is_file(), f"Missing game: {path}"
-          print(f"Validated KaiOS 3 PWA manifest and {len(data['games'])} downloadable games")
+          print(f"Validated KaiOS hosted PWA and {len(games['games'])} downloadable games")
           PY

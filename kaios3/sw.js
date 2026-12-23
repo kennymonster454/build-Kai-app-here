@@ -1,12 +1,15 @@
 "use strict";
-var CACHE_NAME = "bhacker-store-shell-v2";
+var CACHE_NAME = "bhacker-store-shell-v3";
 var SHELL = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./manifest.webapp",
+  "./icon.svg",
+  "./icon-56.png",
+  "./icon-112.png"
 ];
 self.addEventListener("install", function (event) {
   event.waitUntil(caches.open(CACHE_NAME).then(function (cache) {

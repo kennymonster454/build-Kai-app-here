@@ -1,12 +1,28 @@
 {
- "name":"bHacker Store",
- "short_name":"bHacker",
- "description":"Download and play retro-style HTML games offline.",
- "launch_path":"/index.html",
- "developer":{"name":"Kenny"},
- "default_locale":"en",
- "type":"web",
- "orientation":"portrait",
- "icons":{"56":"/icon.svg","112":"/icon.svg"},
- "version":"1.0.0"
+  "version": "1.0.25",
+  "name": "bHacker Store",
+  "description": "Download original retro-style games and play saved games offline.",
+  "type": "web",
+  "launch_path": "/build-Kai-app-here/index.html",
+  "icons": {
+    "56": "/build-Kai-app-here/icon-56.png",
+    "112": "/build-Kai-app-here/icon-112.png"
+  },
+  "developer": {
+    "name": "kennymonster454",
+    "url": "https://github.com/kennymonster454"
+  },
+  "permissions": {
+    "serviceworker": {}
+  },
+  "cursor": true,
+  "fullscreen": true,
+  "locales": {
+    "en-US": {
+      "name": "bHacker Store",
+      "subtitle": "Retro games you can save offline",
+      "description": "Download original retro-style games and play saved games offline."
+    }
+  },
+  "default_locale": "en-US"
 }
