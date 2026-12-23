@@ -1,4 +1,4 @@
-name: Build bHacker Store KaiOS package
+name: Validate bHacker Store PWA
 on:
   push:
     branches: [main]
@@ -8,42 +8,30 @@ on:
       - ".github/workflows/build.yml"
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  package:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate KaiOS 3 app
+      - name: Validate PWA files and game catalog
         run: |
           test -s kaios3/manifest.webmanifest
           test -s kaios3/index.html
           test -s kaios3/app.js
+          test -s kaios3/sw.js
           test -s kaios3/style.css
           test -s kaios3/icon.svg
-          test -s games/catalog.json
           python3 -m json.tool kaios3/manifest.webmanifest >/dev/null
           python3 -m json.tool games/catalog.json >/dev/null
-      - name: Build KaiOS package
-        run: |
-          mkdir -p dist/bhacker-store
-          cp -R kaios3/. dist/bhacker-store/
-          rm -f dist/bhacker-store/manifest.webapp
-          cd dist/bhacker-store
-          zip -qr ../bHacker-Store-KaiOS3.zip .
-          cd ..
-          unzip -t bHacker-Store-KaiOS3.zip
-          unzip -Z1 bHacker-Store-KaiOS3.zip | grep -qx 'manifest.webmanifest'
-          unzip -Z1 bHacker-Store-KaiOS3.zip | grep -qx 'index.html'
-          unzip -Z1 bHacker-Store-KaiOS3.zip | grep -qx 'app.js'
-      - name: Publish KaiOS package
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: store-v1.0.23
-          name: bHacker Store KaiOS 3 v1.0.23
-          body: |
-            bHacker Store for KaiOS 3.
-            Package root contains manifest.webmanifest and the complete local app.
-            Downloaded HTML games are saved in IndexedDB for offline play.
-          files: dist/bHacker-Store-KaiOS3.zip
-          fail_on_unmatched_files: true
+          node --check kaios3/app.js
+          node --check kaios3/sw.js
+          python3 - <<'PY'
+          import json, pathlib
+          data=json.loads(pathlib.Path("games/catalog.json").read_text())
+          assert isinstance(data.get("games"), list) and data["games"]
+          for game in data["games"]:
+              path=pathlib.Path("games")/game["id"]/"index.html"
+              assert path.is_file(), f"Missing game: {path}"
+          print(f"Validated {len(data['games'])} downloadable games")
+          PY
