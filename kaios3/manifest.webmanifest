@@ -1,25 +1,21 @@
 {
+  "id": "org.bhacker.store",
   "name": "bHacker Store",
   "short_name": "bHacker",
-  "id": "/kaios3/",
-  "description": "Browse the BananaHackers catalog and request PWA installation on KaiOS 3.",
+  "description": "A locally installed KaiOS 3 game store. Download HTML games and play saved games offline.",
   "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#171923",
-  "background_color": "#f4f5f8",
+  "background_color": "#171923",
+  "version": "1.0.23",
   "icons": [
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
-  ],
-  "permissions": {
-    "webapps-manager": {
-      "description": "Required to request installation of catalog PWAs through the KaiOS 3 Apps Manager."
-    }
-  }
+  ]
 }
