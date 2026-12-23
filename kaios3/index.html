@@ -1,6 +1,33 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#171923"><link rel="stylesheet" href="style.css"><title>bHacker Store</title></head>
-<body><header><div class="brand">bHacker <span>STORE</span></div><div id="status" role="status">Starting…</div></header>
-<main><label for="search">Find a game</label><input id="search" type="search" placeholder="Search games"><nav id="categories"></nav><section id="results" aria-live="polite"></section><section id="detail" hidden></section>
-<section id="player" hidden><div class="playerbar"><strong id="playerName">Game</strong><button id="closePlayer">Close game</button></div><iframe id="playerFrame" title="Offline game" sandbox="allow-scripts allow-pointer-lock"></iframe></section></main>
-<footer><span id="count">Game library</span><button id="refresh">Refresh catalog</button></footer><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171923">
+<meta name="description" content="Download and play original retro-style HTML games offline.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>bHacker Store</title>
+</head>
+<body>
+<header><div class="brand">bHacker <span>STORE</span></div><div id="status" role="status">Starting…</div></header>
+<main>
+<label for="search">Find a game</label>
+<input id="search" type="search" placeholder="Search games">
+<nav id="categories"></nav>
+<section id="results" aria-live="polite"></section>
+<section id="detail" hidden></section>
+<section id="player" hidden><div class="playerbar"><strong id="playerName">Game</strong><button id="closePlayer">Close game</button></div><iframe id="playerFrame" title="Offline game" sandbox="allow-scripts allow-pointer-lock"></iframe></section>
+</main>
+<footer><span id="count">Game library</span><button id="refresh">Refresh catalog</button></footer>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>
