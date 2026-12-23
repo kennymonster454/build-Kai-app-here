@@ -1,4 +1,4 @@
-name: Deploy KaiOS catalog app
+name: Deploy KaiOS store app
 on:
   push:
     branches: [main]
@@ -24,7 +24,9 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload KaiOS app site
+        with:
+          enablement: true
+      - name: Upload KaiOS store app
         uses: actions/upload-pages-artifact@v3
         with:
           path: "./kaios3"
