@@ -1,0 +1,72 @@
+name: Build B-Hackers Store
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out builder repository
+        uses: actions/checkout@v4
+
+      - name: Get original bHacker KaiOS client
+        run: |
+          git clone --depth 1 --branch master https://github.com/strukturart/bHacker-store-client.git upstream
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: upstream/package-lock.json
+
+      - name: Install build dependencies
+        working-directory: upstream
+        run: npm install --no-audit --no-fund
+
+      - name: Build KaiOS app packages
+        working-directory: upstream
+        run: npm run package
+
+      - name: Verify package outputs
+        working-directory: upstream
+        run: |
+          test -s build/tmp/application.zip
+          test -s build/bhacker-store.zip
+          unzip -t build/tmp/application.zip
+          unzip -t build/bhacker-store.zip
+          unzip -l build/tmp/application.zip | grep -q 'manifest.webapp'
+          echo "Both KaiOS packages passed ZIP integrity checks."
+
+      - name: Upload build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhacker-kaios-build
+          path: |
+            upstream/build/tmp/application.zip
+            upstream/build/bhacker-store.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish downloadable GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: bHacker-build-${{ github.run_number }}
+          name: B-Hackers Store build ${{ github.run_number }}
+          body: |
+            Automated KaiOS build of strukturart/bHacker-store-client.
+
+            - application.zip: app-only KaiOS package
+            - bhacker-store.zip: OmniSD-compatible wrapper package
+
+            Source: https://github.com/strukturart/bHacker-store-client
+          files: |
+            upstream/build/tmp/application.zip
+            upstream/build/bhacker-store.zip
+          fail_on_unmatched_files: true
