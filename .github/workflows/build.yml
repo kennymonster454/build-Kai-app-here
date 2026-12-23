@@ -26,9 +26,12 @@ jobs:
         run: |
           mkdir -p dist/bhacker-store
           cp -R kaios3/. dist/bhacker-store/
-          cd dist
-          zip -qr bHacker-Store-KaiOS3.zip bhacker-store
+          cd dist/bhacker-store
+          zip -qr ../bHacker-Store-KaiOS3.zip .
+          cd ..
+          unzip -l bHacker-Store-KaiOS3.zip
           unzip -t bHacker-Store-KaiOS3.zip
+          unzip -Z1 bHacker-Store-KaiOS3.zip | grep -qx 'manifest.webapp'
       - name: Publish package release
         uses: softprops/action-gh-release@v2
         with:
@@ -38,6 +41,6 @@ jobs:
             bHacker Store package for KaiOS 3.
             Includes the offline-capable HTML game library client.
             Download games while online; launch saved games offline.
-            Note: installation still depends on the phone's supported KaiOS package installer.
+            Installation still depends on a compatible KaiOS package installer.
           files: dist/bHacker-Store-KaiOS3.zip
           fail_on_unmatched_files: true
