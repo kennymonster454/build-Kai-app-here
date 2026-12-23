@@ -14,33 +14,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate app files
+      - name: Validate KaiOS 3 app
         run: |
-          test -s kaios3/manifest.webapp
+          test -s kaios3/manifest.webmanifest
           test -s kaios3/index.html
           test -s kaios3/app.js
+          test -s kaios3/style.css
+          test -s kaios3/icon.svg
           test -s games/catalog.json
-          python3 -m json.tool kaios3/manifest.webapp >/dev/null
+          python3 -m json.tool kaios3/manifest.webmanifest >/dev/null
           python3 -m json.tool games/catalog.json >/dev/null
-      - name: Build install package
+      - name: Build KaiOS package
         run: |
           mkdir -p dist/bhacker-store
           cp -R kaios3/. dist/bhacker-store/
+          rm -f dist/bhacker-store/manifest.webapp
           cd dist/bhacker-store
           zip -qr ../bHacker-Store-KaiOS3.zip .
           cd ..
-          unzip -l bHacker-Store-KaiOS3.zip
           unzip -t bHacker-Store-KaiOS3.zip
-          unzip -Z1 bHacker-Store-KaiOS3.zip | grep -qx 'manifest.webapp'
-      - name: Publish package release
+          unzip -Z1 bHacker-Store-KaiOS3.zip | grep -qx 'manifest.webmanifest'
+          unzip -Z1 bHacker-Store-KaiOS3.zip | grep -qx 'index.html'
+          unzip -Z1 bHacker-Store-KaiOS3.zip | grep -qx 'app.js'
+      - name: Publish KaiOS package
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: store-v1.0.${{ github.run_number }}
-          name: bHacker Store KaiOS 3 build ${{ github.run_number }}
+          tag_name: store-v1.0.23
+          name: bHacker Store KaiOS 3 v1.0.23
           body: |
-            bHacker Store package for KaiOS 3.
-            Includes the offline-capable HTML game library client.
-            Download games while online; launch saved games offline.
-            Installation still depends on a compatible KaiOS package installer.
+            bHacker Store for KaiOS 3.
+            Package root contains manifest.webmanifest and the complete local app.
+            Downloaded HTML games are saved in IndexedDB for offline play.
           files: dist/bHacker-Store-KaiOS3.zip
           fail_on_unmatched_files: true
