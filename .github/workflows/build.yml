@@ -47,13 +47,13 @@ jobs:
           for size in ("56","112"):
               path=root/f"icon-{size}.png"
               data=path.read_bytes()
-              assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Invalid PNG: {path}"
+              assert data[:8] == bytes([137,80,78,71,13,10,26,10]), f"Invalid PNG: {path}"
               width,height=struct.unpack(">II",data[16:24])
               assert (width,height)==(int(size),int(size)), f"Wrong icon dimensions: {path}"
-          games=json.loads(pathlib.Path("games/catalog.json").read_text())
-          assert isinstance(games.get("games"), list) and games["games"]
-          for game in games["games"]:
+          catalog=json.loads(pathlib.Path("games/catalog.json").read_text())
+          assert isinstance(catalog.get("games"), list) and catalog["games"]
+          for game in catalog["games"]:
               path=pathlib.Path("games")/game["id"]/"index.html"
               assert path.is_file(), f"Missing game: {path}"
-          print(f"Validated KaiOS hosted PWA and {len(games['games'])} downloadable games")
+          print(f"Validated KaiOS hosted PWA and {len(catalog['games'])} downloadable games")
           PY
