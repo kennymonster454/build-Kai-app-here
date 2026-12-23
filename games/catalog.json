@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "games": [
     {
       "id": "block-drop",
@@ -24,6 +24,22 @@
       "category": "Platformer",
       "version": 1,
       "url": "https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/pocket-hopper/index.html"
+    },
+    {
+      "id": "star-sprout",
+      "name": "Star Sprout",
+      "description": "A classic-style side-scrolling platform adventure with jumps and platforms.",
+      "category": "Platformer",
+      "version": 1,
+      "url": "https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/star-sprout/index.html"
+    },
+    {
+      "id": "neon-chomp",
+      "name": "Neon Chomp",
+      "description": "A maze-chase game: collect every dot while avoiding the roaming chaser.",
+      "category": "Arcade",
+      "version": 1,
+      "url": "https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/neon-chomp/index.html"
     }
   ]
 }
