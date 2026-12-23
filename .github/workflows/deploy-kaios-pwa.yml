@@ -1,0 +1,45 @@
+name: Deploy bHacker Store KaiOS PWA
+on:
+  push:
+    branches: [kaios-hosted-pwa]
+    paths:
+      - "kaios3/**"
+      - "games/**"
+      - ".github/workflows/deploy-kaios-pwa.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PWA source
+        uses: actions/checkout@v4
+        with:
+          ref: kaios-hosted-pwa
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Assemble installable PWA site
+        run: |
+          mkdir -p _site/games
+          cp -R kaios3/. _site/
+          cp -R games/. _site/games/
+          test -s _site/index.html
+          test -s _site/manifest.webmanifest
+          test -s _site/sw.js
+          test -s _site/games/catalog.json
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
