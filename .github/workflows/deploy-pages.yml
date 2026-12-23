@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "kaios3/**"
+      - "games/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -30,10 +31,16 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Assemble store website and game catalog
+        run: |
+          mkdir -p site/games
+          cp -R kaios3/. site/
+          cp -R games/. site/games/
+
       - name: Upload store website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: kaios3
+          path: site
 
       - name: Deploy website
         id: deployment
