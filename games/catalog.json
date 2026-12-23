@@ -1,0 +1,6 @@
+{
+ "version":1,
+ "games":[
+  {"id":"block-drop","name":"Block Drop","description":"An original falling-block puzzle game. Play offline after downloading.","category":"Puzzle","version":1,"url":"https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/block-drop/index.html"}
+ ]
+}
