@@ -58,12 +58,12 @@ function showDetail(a){
  detail.appendChild(h);detail.appendChild(p);detail.appendChild(meta);
  if(a.git_repo){var repo=document.createElement("a");repo.href=a.git_repo;repo.textContent="Project page";repo.target="_blank";repo.rel="noopener";detail.appendChild(repo)}
  var manifest=a.download&&a.download.manifest;
- var install=document.createElement("button");install.textContent="Install app";install.className="install";
+ var install=document.createElement("button");install.textContent="Install PWA";install.className="install";
  install.disabled=!manifest;
  install.addEventListener("click",function(){installApp(a,manifest,install)});
  detail.appendChild(install);
  var note=document.createElement("p");note.className="muted";
- note.textContent=manifest?"Installs through the KaiOS 3 Apps Manager. The store must be installed with webapps-manage permission.":"This listing has no installer manifest, so it cannot be installed from this entry.";
+ note.textContent=manifest?"Requests PWA installation through the KaiOS 3 Apps Manager. This only works if the phone exposes that service to this app.":"This listing has no PWA manifest URL, so it cannot be installed from this entry.";
  detail.appendChild(note);
  var back=document.createElement("button");back.textContent="Back to apps";back.addEventListener("click",function(){detail.hidden=true});detail.appendChild(back);
  detail.scrollIntoView();
@@ -71,7 +71,7 @@ function showDetail(a){
 function installApp(a,manifest,button){
  if(!manager){say("Installer unavailable — this build lacks Apps Manager access");return}
  button.disabled=true;button.textContent="Installing…";say("Requesting installation: "+txt(a.name));
- manager.installPackage(manifest).then(function(result){
+ manager.installPwa(manifest).then(function(result){
   button.textContent="Installed";say(txt(a.name)+" installed");button.disabled=true;
  }).catch(function(err){
   button.disabled=false;button.textContent="Try install again";
