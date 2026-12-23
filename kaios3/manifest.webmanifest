@@ -1,8 +1,8 @@
 {
-  "id": "org.bhacker.store",
+  "id": "./",
   "name": "bHacker Store",
   "short_name": "bHacker",
-  "description": "A locally installed KaiOS 3 game store. Download HTML games and play saved games offline.",
+  "description": "Download original retro-style games and play saved games offline.",
   "lang": "en-US",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,18 +10,10 @@
   "orientation": "portrait",
   "theme_color": "#171923",
   "background_color": "#171923",
-  "categories": ["games"],
-  "version": "1.0.24",
+  "categories": ["games", "entertainment"],
+  "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "56x56",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "112x112",
-      "type": "image/svg+xml"
-    }
+    {"src": "./icon-56.png", "sizes": "56x56", "type": "image/png"},
+    {"src": "./icon-112.png", "sizes": "112x112", "type": "image/png"}
   ]
 }
