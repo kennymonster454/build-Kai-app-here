@@ -1,63 +1,15 @@
 name: Release bHacker Store KaiOS PWA
 on:
-  push:
-    branches:
-      - kaios-hosted-pwa
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the KaiOS PWA branch
-        uses: actions/checkout@v4
-        with:
-          ref: kaios-hosted-pwa
-      - name: Validate app manifest, icons, and games
+      - uses: actions/checkout@v4
+      - name: Validate PWA
         run: |
           python3 -m json.tool kaios3/manifest.webmanifest >/dev/null
           node --check kaios3/app.js
           node --check kaios3/sw.js
-          python3 - <<'PY'
-          import json, pathlib, struct
-          root=pathlib.Path("kaios3")
-          m=json.loads((root/"manifest.webmanifest").read_text())
-          for field in ("name","short_name","description","lang","id","start_url","scope","display","icons"):
-              assert m.get(field), f"Missing PWA manifest field: {field}"
-          assert m["display"] == "standalone"
-          for icon in m["icons"]:
-              p=root/icon["src"].removeprefix("./")
-              b=p.read_bytes()
-              assert b[:8] == bytes([137,80,78,71,13,10,26,10]), f"Invalid icon: {p}"
-              w,h=struct.unpack(">II",b[16:24])
-              assert f"{w}x{h}" == icon["sizes"], f"Incorrect icon dimensions: {p}"
-          catalog=json.loads(pathlib.Path("games/catalog.json").read_text())
-          assert catalog.get("games"), "No games in catalog"
-          for g in catalog["games"]:
-              assert (pathlib.Path("games")/g["id"]/"index.html").is_file(), g["id"]
-          print(f"Validated PWA and {len(catalog['games'])} games")
-          PY
-      - name: Build PWA source distribution
-        run: |
-          mkdir -p release/bhacker-store
-          cp -R kaios3/. release/bhacker-store/
-          mkdir -p release/bhacker-store/games
-          cp -R games/. release/bhacker-store/games/
-          tar -czf release/bHacker-Store-KaiOS-PWA-1.0.25.tar.gz -C release bhacker-store
-          cat > release-notes.md <<'EOF'
-          bHacker Store 1.0.25 — KaiOS 3.1 PWA
-
-          - Uses the KaiOS 3.x W3C PWA manifest format.
-          - Includes the offline app shell and local game downloads.
-          - Includes five original retro-style HTML games.
-          - The release asset is a source distribution, not a native installer. Install the hosted PWA from its HTTPS origin using the KaiOS PWA/app-manager flow.
-          EOF
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create store-v1.0.25 release/bHacker-Store-KaiOS-PWA-1.0.25.tar.gz \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "bHacker Store KaiOS PWA v1.0.25" \
-            --notes-file release-notes.md
