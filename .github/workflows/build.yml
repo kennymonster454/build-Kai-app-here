@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate PWA files and game catalog
+      - name: Validate KaiOS 3 PWA files and game catalog
         run: |
           test -s kaios3/manifest.webmanifest
           test -s kaios3/index.html
@@ -28,10 +28,19 @@ jobs:
           node --check kaios3/sw.js
           python3 - <<'PY'
           import json, pathlib
+          root=pathlib.Path("kaios3")
+          manifest=json.loads((root/"manifest.webmanifest").read_text())
+          required=["name","description","lang","id","theme_color","background_color","orientation","start_url","icons"]
+          missing=[key for key in required if not manifest.get(key)]
+          assert not missing, f"Missing KaiOS 3 PWA manifest fields: {missing}"
+          assert manifest.get("display") == "standalone", "PWA must launch standalone"
+          assert isinstance(manifest["icons"], list) and manifest["icons"], "PWA icons must be a non-empty array"
+          for icon in manifest["icons"]:
+              assert (root/icon["src"].removeprefix("./")).is_file(), f"Missing PWA icon: {icon['src']}"
           data=json.loads(pathlib.Path("games/catalog.json").read_text())
           assert isinstance(data.get("games"), list) and data["games"]
           for game in data["games"]:
               path=pathlib.Path("games")/game["id"]/"index.html"
               assert path.is_file(), f"Missing game: {path}"
-          print(f"Validated {len(data['games'])} downloadable games")
+          print(f"Validated KaiOS 3 PWA manifest and {len(data['games'])} downloadable games")
           PY
