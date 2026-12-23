@@ -1,6 +1,29 @@
 {
- "version":1,
- "games":[
-  {"id":"block-drop","name":"Block Drop","description":"An original falling-block puzzle game. Play offline after downloading.","category":"Puzzle","version":1,"url":"https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/block-drop/index.html"}
- ]
+  "version": 2,
+  "games": [
+    {
+      "id": "block-drop",
+      "name": "Block Drop",
+      "description": "An original falling-block puzzle. Download once and play offline.",
+      "category": "Puzzle",
+      "version": 1,
+      "url": "https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/block-drop/index.html"
+    },
+    {
+      "id": "moonlit-maze",
+      "name": "Moonlit Maze",
+      "description": "A tiny top-down maze adventure: find the key and escape through the gate.",
+      "category": "Adventure",
+      "version": 1,
+      "url": "https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/moonlit-maze/index.html"
+    },
+    {
+      "id": "pocket-hopper",
+      "name": "Pocket Hopper",
+      "description": "A cheerful platform-jumping game. Reach the flag without falling.",
+      "category": "Platformer",
+      "version": 1,
+      "url": "https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/pocket-hopper/index.html"
+    }
+  ]
 }
