@@ -1,85 +1,28 @@
 (function(){
 "use strict";
-var sources=[
- "https://banana-hackers.gitlab.io/store-db/data.json",
- "https://bananahackers.github.io/store-db/data.json"
-];
-var apps=[],category="All",manager=null,session=null;
-var list=document.getElementById("results"),detail=document.getElementById("detail");
-var search=document.getElementById("search"),status=document.getElementById("status");
-function txt(v){return v==null?"":String(v)}
-function say(s){status.textContent=s}
-function load(i){
- if(i>=sources.length){say("Catalog unavailable — check connection");list.textContent="Could not load the catalog.";return}
- fetch(sources[i],{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("HTTP "+r.status);return r.json()})
- .then(function(data){if(!data||!Array.isArray(data.apps))throw Error("Bad catalog");apps=data.apps;say("Catalog ready");buildCategories();render()})
- .catch(function(){load(i+1)});
-}
-function connectManager(){
- try{
-  if(!window.lib_session||!window.lib_apps){say("Install service unavailable in this app build");return}
-  session=new lib_session.Session();
-  var state={};
-  state.onsessionconnected=function(){
-   lib_apps.AppsManager.get(session).then(function(svc){manager=svc;say("Installer connected");})
-   .catch(function(e){manager=null;say("Installer unavailable: "+txt(e&&e.message||e));});
-  };
-  state.onsessiondisconnected=function(){manager=null;say("Installer disconnected");};
-  session.open("websocket","localhost","secrettoken",state,true);
- }catch(e){manager=null;say("Installer could not start: "+txt(e.message||e));}
-}
-function buildCategories(){
- var seen={All:true},nav=document.getElementById("categories");nav.innerHTML="";
- function add(c){var b=document.createElement("button");b.textContent=c;b.className=c===category?"active":"";b.addEventListener("click",function(){category=c;buildCategories();render()});nav.appendChild(b)}
- add("All");
- apps.forEach(function(a){var c=a.meta&&a.meta.categories||[];if(!Array.isArray(c))c=[c];c.forEach(function(v){v=txt(v).trim();if(v&&!seen[v]){seen[v]=true;add(v)}})});
-}
+var catalogUrl="https://raw.githubusercontent.com/kennymonster454/build-Kai-app-here/main/games/catalog.json";
+var db=null,games=[],filter="All",selected=null;
+var $=function(id){return document.getElementById(id)};
+function status(s){$("status").textContent=s}
+function openDB(){return new Promise(function(resolve,reject){var q=indexedDB.open("bHackerStore",1);q.onupgradeneeded=function(){var d=q.result;if(!d.objectStoreNames.contains("games"))d.createObjectStore("games",{keyPath:"id"})};q.onsuccess=function(){db=q.result;resolve(db)};q.onerror=function(){reject(q.error)}})}
+function transaction(mode,fn){return new Promise(function(resolve,reject){var tx=db.transaction("games",mode),store=tx.objectStore("games"),result;try{result=fn(store)}catch(e){reject(e);return}tx.oncomplete=function(){resolve(result)};tx.onerror=function(){reject(tx.error)};tx.onabort=function(){reject(tx.error)}})}
+function saved(id){return new Promise(function(resolve,reject){var q=db.transaction("games").objectStore("games").get(id);q.onsuccess=function(){resolve(q.result||null)};q.onerror=function(){reject(q.error)}})}
+function button(label,fn,cls){var b=document.createElement("button");b.textContent=label;if(cls)b.className=cls;b.addEventListener("click",fn);return b}
 function render(){
- var q=search.value.toLowerCase().trim(),shown=[];
- apps.forEach(function(a){var c=a.meta&&a.meta.categories||[];if(!Array.isArray(c))c=[c];var hay=[a.name,a.description,a.author,c.join(" ")].join(" ").toLowerCase();if((category==="All"||c.indexOf(category)!==-1)&&hay.indexOf(q)!==-1)shown.push(a)});
- list.innerHTML="";
- if(!shown.length){list.textContent="No apps match this search."}
- shown.forEach(function(a){
-  var card=document.createElement("article");card.className="app";card.tabIndex=0;
-  var img=document.createElement("img");img.alt="";img.src=txt(a.icon);img.onerror=function(){this.hidden=true};
-  var info=document.createElement("div"),h=document.createElement("h2"),p=document.createElement("p");
-  h.textContent=txt(a.name)||"Unnamed app";p.textContent=txt(a.description);
-  info.appendChild(h);info.appendChild(p);card.appendChild(img);card.appendChild(info);
-  card.addEventListener("click",function(){showDetail(a)});
-  card.addEventListener("keydown",function(e){if(e.key==="Enter"){showDetail(a)}});
-  list.appendChild(card);
- });
- document.getElementById("count").textContent=shown.length+" apps";
+ var root=$("results");root.innerHTML="";var q=$("search").value.toLowerCase();
+ var list=games.filter(function(g){return(filter==="All"||g.category===filter)&&((g.name+" "+g.description).toLowerCase().indexOf(q)>=0)});
+ $("count").textContent=list.length+" games";
+ if(!list.length){root.textContent="No games found.";return}
+ list.forEach(function(g){var card=document.createElement("article");card.className="game";var info=document.createElement("div"),h=document.createElement("h2"),p=document.createElement("p"),actions=document.createElement("div");h.textContent=g.name;p.textContent=g.description;info.appendChild(h);info.appendChild(p);actions.className="actions";actions.appendChild(button("Details",function(){details(g)}));saved(g.id).then(function(s){actions.appendChild(button(s?"Play":"Download",function(){if(s)play(g);else download(g)},"primary"))});card.appendChild(info);card.appendChild(actions);root.appendChild(card)});
 }
-function showDetail(a){
- detail.hidden=false;detail.innerHTML="";
- var h=document.createElement("h2"),p=document.createElement("p"),meta=document.createElement("p");
- h.textContent=txt(a.name);p.textContent=txt(a.description);meta.textContent="By "+txt(a.author)+" · "+txt(a.license);
- detail.appendChild(h);detail.appendChild(p);detail.appendChild(meta);
- if(a.git_repo){var repo=document.createElement("a");repo.href=a.git_repo;repo.textContent="Project page";repo.target="_blank";repo.rel="noopener";detail.appendChild(repo)}
- var manifest=a.download&&a.download.manifest;
- var install=document.createElement("button");install.textContent="Install PWA";install.className="install";
- install.disabled=!manifest;
- install.addEventListener("click",function(){installApp(a,manifest,install)});
- detail.appendChild(install);
- var note=document.createElement("p");note.className="muted";
- note.textContent=manifest?"Requests PWA installation through the KaiOS 3 Apps Manager. This only works if the phone exposes that service to this app.":"This listing has no PWA manifest URL, so it cannot be installed from this entry.";
- detail.appendChild(note);
- var back=document.createElement("button");back.textContent="Back to apps";back.addEventListener("click",function(){detail.hidden=true});detail.appendChild(back);
- detail.scrollIntoView();
-}
-function installApp(a,manifest,button){
- if(!manager){say("Installer unavailable — this build lacks Apps Manager access");return}
- button.disabled=true;button.textContent="Installing…";say("Requesting installation: "+txt(a.name));
- manager.installPwa(manifest).then(function(result){
-  button.textContent="Installed";say(txt(a.name)+" installed");button.disabled=true;
- }).catch(function(err){
-  button.disabled=false;button.textContent="Try install again";
-  var reason=txt(err&&err.message||err);
-  say("Install failed: "+(reason||"KaiOS rejected the package"));
- });
-}
-search.addEventListener("input",render);
-document.addEventListener("keydown",function(e){if(e.key==="Escape"||(e.key==="Backspace"&&document.activeElement!==search)){detail.hidden=true}});
-connectManager();load(0);
+function categories(){var nav=$("categories");nav.innerHTML="";["All"].concat(Array.from(new Set(games.map(function(g){return g.category||"Other"})))).forEach(function(c){nav.appendChild(button(c,function(){filter=c;categories();render()},filter===c?"active":""))})}
+function details(g){selected=g;$("detail").hidden=false;$("detail").innerHTML="";var h=document.createElement("h2"),p=document.createElement("p");h.textContent=g.name;p.textContent=g.description+"\nCategory: "+g.category;$("detail").appendChild(h);$("detail").appendChild(p);saved(g.id).then(function(s){$("detail").appendChild(button(s?"Play offline":"Download for offline play",function(){if(s)play(g);else download(g)},"primary"))});$("detail").appendChild(button("Back",function(){$("detail").hidden=true}));$("detail").scrollIntoView()}
+function download(g){status("Downloading "+g.name+"…");fetch(g.url,{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("Download failed ("+r.status+")");return r.text()}).then(function(html){if(html.length>1500000)throw Error("Game file is too large");return transaction("readwrite",function(s){s.put({id:g.id,name:g.name,html:html,version:g.version||1,downloaded:Date.now()})})}).then(function(){status(g.name+" saved for offline play");render();if(selected&&selected.id===g.id)details(g)}).catch(function(e){status("Could not download: "+e.message)})}
+function play(g){saved(g.id).then(function(s){if(!s){status("Download this game first");return}var blob=new Blob([s.html],{type:"text/html"}),url=URL.createObjectURL(blob);$("playerFrame").src=url;$("playerName").textContent=g.name;$("player").hidden=false;status("Playing saved game offline");}).catch(function(e){status("Could not open game: "+e.message)})}
+function refresh(){status("Checking GitHub catalog…");fetch(catalogUrl,{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("Network unavailable");return r.json()}).then(function(data){if(!Array.isArray(data.games))throw Error("Catalog format error");games=data.games;categories();render();status("Catalog updated · "+games.length+" games")}).catch(function(){status("Offline mode · showing saved games");games=[];return new Promise(function(resolve){var q=db.transaction("games").objectStore("games").getAll();q.onsuccess=function(){games=(q.result||[]).map(function(s){return{id:s.id,name:s.name,description:"Saved on this phone",category:"Downloaded",offline:true}});categories();render();resolve()}})})}
+$("search").addEventListener("input",render);
+$("refresh").addEventListener("click",refresh);
+$("closePlayer").addEventListener("click",function(){$("playerFrame").src="about:blank";$("player").hidden=true;status("Game closed")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Backspace"){if(!$("player").hidden){$("closePlayer").click()}else{$("detail").hidden=true}}});
+openDB().then(refresh).catch(function(e){status("Offline storage unavailable: "+e.message)});
 })();
