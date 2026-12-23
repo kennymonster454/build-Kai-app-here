@@ -1,16 +1,6 @@
 "use strict";
-var CACHE_NAME = "bhacker-store-shell-v3";
-var SHELL = [
-  "./",
-  "./index.html",
-  "./style.css",
-  "./app.js",
-  "./manifest.webmanifest",
-  "./manifest.webapp",
-  "./icon.svg",
-  "./icon-56.png",
-  "./icon-112.png"
-];
+var CACHE_NAME = "bhacker-store-kaios-pwa-v1-0-25";
+var SHELL = ["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icon-56.png","./icon-112.png","./games/catalog.json"];
 self.addEventListener("install", function (event) {
   event.waitUntil(caches.open(CACHE_NAME).then(function (cache) {
     return cache.addAll(SHELL);
@@ -19,7 +9,7 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.map(function (key) {
-      if (key !== CACHE_NAME) return caches.delete(key);
+      if (key.indexOf("bhacker-store") === 0 && key !== CACHE_NAME) return caches.delete(key);
     }));
   }).then(function () { return self.clients.claim(); }));
 });
