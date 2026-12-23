@@ -5,18 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171923">
 <meta name="description" content="Download and play original retro-style HTML games offline.">
-<meta name="application-name" content="bHacker Store">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="alternate" type="application/x-web-app-manifest+json" href="./manifest.webapp">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="./icon-56.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 <title>bHacker Store</title>
 </head>
 <body>
 <header><div class="brand">bHacker <span>STORE</span></div><div id="status" role="status">Starting…</div></header>
 <main>
-<button id="installApp" type="button">Install bHacker Store</button>
-<p id="installHelp" role="status" hidden></p>
 <label for="search">Find a game</label>
 <input id="search" type="search" placeholder="Search games">
 <nav id="categories"></nav>
@@ -26,43 +22,11 @@
 </main>
 <footer><span id="count">Game library</span><button id="refresh">Refresh catalog</button></footer>
 <script>
-(function () {
-  var button = document.getElementById("installApp");
-  var help = document.getElementById("installHelp");
-  button.addEventListener("click", function () {
-    var apps = navigator.mozApps;
-    if (!apps || typeof apps.install !== "function") {
-      help.hidden = false;
-      help.textContent = "This KaiOS hosted app must be installed through KaiStore or KaiOS WebIDE. This browser does not expose the install API.";
-      return;
-    }
-    button.disabled = true;
-    var manifestUrl = new URL("./manifest.webapp", window.location.href).href;
-    var request;
-    try { request = apps.install(manifestUrl); }
-    catch (error) {
-      button.disabled = false;
-      help.hidden = false;
-      help.textContent = "KaiOS could not start the installation. Try the hosted-app install flow.";
-      return;
-    }
-    request.onsuccess = function () {
-      help.hidden = false;
-      help.textContent = "bHacker Store installation started.";
-      button.disabled = false;
-    };
-    request.onerror = function () {
-      help.hidden = false;
-      help.textContent = "Installation was not completed: " + (request.error && request.error.name ? request.error.name : "unknown error");
-      button.disabled = false;
-    };
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
   });
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("./sw.js").catch(function () {});
-    });
-  }
-})();
+}
 </script>
 <script src="app.js"></script>
 </body>
