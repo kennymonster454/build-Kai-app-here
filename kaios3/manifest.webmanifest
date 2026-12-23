@@ -1,0 +1,15 @@
+{
+  "name": "bHacker Store",
+  "short_name": "bHacker",
+  "description": "KaiOS 3 app store client with Apps Manager installation support.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#171923",
+  "background_color": "#f4f5f8",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml"}],
+  "permissions": {
+    "webapps-manage": {}
+  }
+}
