@@ -1,5 +1,5 @@
 "use strict";
-var CACHE_NAME = "bhacker-store-shell-v1";
+var CACHE_NAME = "bhacker-store-shell-v2";
 var SHELL = [
   "./",
   "./index.html",
