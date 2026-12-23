@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#171923">
+<link rel="manifest" href="./manifest.webapp">
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+<title>bHacker Store</title>
+</head>
+<body>
+<header><div class="brand">bHacker <span>Store</span></div><div id="status" role="status">Loading catalog…</div></header>
+<main>
+<label class="search-label" for="search">Search apps</label>
+<input id="search" type="search" autocomplete="off" placeholder="Search apps…">
+<nav id="categories" aria-label="Categories"><button class="active" data-category="All">All</button></nav>
+<section id="results" aria-live="polite"><p>Loading app catalog…</p></section>
+<section id="detail" hidden></section>
+</main>
+<footer><span id="count">Catalog by BananaHackers</span><span>OK: open · Back: list</span></footer>
+<script src="./app.js"></script>
+</body>
+</html>
